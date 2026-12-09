@@ -271,6 +271,8 @@ class TestCase(object):
         '''
 
         status = 200
+        # The test has started: seed and uncertainty levels are now fixed
+        self.uncertainty_locked = True
         # Calculate and store the elapsed time
         if hasattr(self, 'tic_time'):
             self.tac_time = time.time()
@@ -469,6 +471,8 @@ class TestCase(object):
             self.cal.initialize()
             # Set scenario end flag to false
             self.scenario_end = False
+            if hasattr(self, 'forecaster'):
+                self.forecaster.reset_uncertainty()
             # Get full current state
             payload = self._get_full_current_state()
             message = "Test simulation initialized successfully to {0}s with warmup period of {1}s.".format(self.start_time, warmup_period)
@@ -916,7 +920,7 @@ class TestCase(object):
                 status = 200
                 message = "Value {} for parameter interval. Note that error model for temperature_uncertainty scenario validated at hourly intervals.".format(interval)
                 logging.info(message)
-        if (scenario['solar_uncertainty']) and ('HGloHor' in point_names):
+        if (scenario['solar_uncertainty']) and ({'HGloHor', 'HDirNor', 'HDifHor'}.intersection(point_names)):
             if horizon > 48*3600:
                 payload = None
                 status = 400
@@ -940,6 +944,8 @@ class TestCase(object):
                                                    wea_tem_dry_bul=scenario['temperature_uncertainty'],
                                                    wea_sol_glo_hor=scenario['solar_uncertainty'],
                                                    seed=applied_seed)
+            # The test has started: seed and uncertainty levels are now fixed
+            self.uncertainty_locked = True
         except:
             status = 500
             message = "Failed to query the test case forecast data: {}".format(traceback.format_exc())
@@ -995,6 +1001,20 @@ class TestCase(object):
         if not hasattr(self, 'scenario'):
             self.scenario = {}
         try:
+            # Seed and uncertainty levels are fixed once the test has started (a forecast
+            # was served or the simulation advanced), also across a later initialize, unless
+            # this call starts a new test through a time period
+            if getattr(self, 'uncertainty_locked', False) and not scenario['time_period']:
+                for key in ['seed', 'temperature_uncertainty', 'solar_uncertainty']:
+                    requested = scenario[key] if scenario[key] != 'none' else None
+                    if key == 'seed':
+                        requested = requested if requested else None
+                    if requested != self.scenario.get(key):
+                        status = 400
+                        message = "Scenario parameter {0} can not be changed from {1} to {2} after the test has started " \
+                                  "(a forecast was served or the simulation advanced). Start a new test with a time period to change it.".format(key, self.scenario.get(key), scenario[key])
+                        logging.error(message)
+                        return status, message, payload
             # Handle weather forecast uncertainty weather variables
             if (scenario['temperature_uncertainty'] and 'TDryBul' not in self.forecast_names) or \
                     (scenario['solar_uncertainty'] and 'HGloHor' not in self.forecast_names):
@@ -1085,6 +1105,8 @@ class TestCase(object):
             return status, message, payload
         try:
             if scenario['time_period']:
+                # A new test: its seed and uncertainty levels are open until it starts
+                self.uncertainty_locked = False
                 initialize_payload = self.initialize(start_time, warmup_period, end_time=end_time)
                 if initialize_payload[0] != 200:
                     status = 500

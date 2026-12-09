@@ -21,6 +21,10 @@ Released on xx/xx/xxxx.
 - Change ``bacnet/BopTestProxy.py`` control step argument from ``simulation_step`` to ``control_step``. This is for [#830](https://github.com/ibpsa/project1-boptest/issues/830).
 - Change port BOPTEST listens to on localhost from ``:80`` to ``:8000``. This is for [#822](https://github.com/ibpsa/project1-boptest/issues/822).
 
+**The following changes are not backwards compatible, and may change benchmark results for tests with forecast uncertainty:**
+
+- Make forecast uncertainty scenarios harder to undo. When ``solar_uncertainty`` is set, ``HDirNor`` and ``HDifHor`` forecasts now carry error consistent with ``HGloHor``, so that ``HDirNor*cos(solZen)+HDifHor`` equals the served ``HGloHor``. The forecast error is drawn once per hour and seed for the longest horizon (48 hours) and cut to the requested horizon. Once a test has started (its first forecast or advance), ``set_scenario`` returns a 400 for a change of ``seed``, ``temperature_uncertainty`` or ``solar_uncertainty``; a scenario with a ``time_period`` starts a new test and can set them again. Solar forecast values, and reference results for solar forecast uncertainty, change. This is for [#896](https://github.com/ibpsa/project1-boptest/issues/896).
+
 ## BOPTEST v0.9.0
 
 Released on 11/18/2025.
