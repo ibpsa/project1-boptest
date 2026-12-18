@@ -12,11 +12,19 @@ permalink: /ibpsa/project/meetings/task2/
 
 # Upcoming Meetings
 
+Coming soon...
+
+# Past Meetings
+
 ### December 17, 2026
 
 **Location:** Online
 
 **Time:** 7:00 AM - 8:00 AM U.S. Pacific
+
+**Notes:**
+
+- [Minutes](/ibpsa_project/meetings/task2/20261217_Progress/20261217_IBPSA-BOPTEST_Task2_3_Minutes.pdf)
 
 ### November 19, 2026
 
@@ -24,8 +32,9 @@ permalink: /ibpsa/project/meetings/task2/
 
 **Time:** 7:00 AM - 8:00 AM U.S. Pacific
 
+**Notes:**
 
-# Past Meetings
+- [Minutes](/ibpsa_project/meetings/task2/20261119_Progress/20261119_IBPSA-BOPTEST_Task2_Minutes.pdf)
 
 ### October 29, 2026
 
